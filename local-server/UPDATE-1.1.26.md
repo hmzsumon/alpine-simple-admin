@@ -1,0 +1,5 @@
+Stock units now use selectable Half, Full, Quarter, Portion, Piece and other common units throughout stock setup. Groups can also be selected from an editable dropdown. Group deletion shows remaining stock and affected rules, removes current recipe references, and retains journal history and closing snapshots.
+
+Builds initial stock groups from the restaurant's current menu without overwriting existing recipes or balances. Half/full/quarter variants share a resource; distinct bottle and pizza sizes remain separate. Known biryani recipes use their egg, meat and rice ingredients. Carton, foil-box and paper-bag resources are provided; item packaging quantities remain configurable. New menu items can receive defaults from the Admin button later. No opening quantities are invented, and stock never authorizes or blocks a sale.
+
+Includes the updated Admin UI and the API defaults/deletion support. Defaults initialize asynchronously outside financial commits. Existing Counter, Waiter, Supervisor and station kitchen flows remain supported.

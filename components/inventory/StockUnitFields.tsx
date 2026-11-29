@@ -7,6 +7,8 @@ const units = [
   { value: "portion", label: "পোরশন / পরিবেশন" },
   { value: "piece", label: "পিস" },
   { value: "half", label: "হাফ বাটি / হাফ অংশ" },
+  { value: "full", label: "ফুল" },
+  { value: "quarter", label: "কোয়ার্টার" },
   { value: "plate", label: "প্লেট" },
   { value: "bowl", label: "বাটি" },
   { value: "glass", label: "গ্লাস" },

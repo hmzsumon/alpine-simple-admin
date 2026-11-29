@@ -1,6 +1,6 @@
 import {canSetOrderPrice as editablePrice} from '../../shared/utils/orderPricing';
 import type {Snapshot} from '../../shared/desktop/contracts';import type {Order} from '../../shared/types/workspace';
-type Result<T>={ok:true;value:T}|{ok:false;error:string};declare global{interface Window{alpine:Record<string,(value?:any)=>Promise<Result<any>>>&{onChange:(fn:()=>void)=>()=>void};}}
+type Result<T>={ok:true;value:T}|{ok:false;error:string};declare global{interface Window{alpine:Record<string,(value?:any)=>Promise<Result<any>>>&{onOpenDraft:(fn:(channel:string)=>void)=>()=>void;onChange:(fn:()=>void)=>()=>void};}}
 const api=async<T=any>(name:string,value?:unknown):Promise<T>=>{const r=await window.alpine[name](value);if(!r.ok)throw Error(r.error);return r.value;};
 const money=(n:number)=>'BDT '+(n/100).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2});
 const number=(v:unknown)=>{const raw=String(v??'').replace(/[০-৯]/g,d=>String('০১২৩৪৫৬৭৮৯'.indexOf(d)));return /^\d+(?:\.\d{1,2})?$/.test(raw)?Math.round(Number(raw)*100):NaN;};
