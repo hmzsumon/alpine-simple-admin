@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { canAccessPath, landingPath } from "@/config/access";
 import type { AuthUser } from "@/types/auth";
 import { apiOrigin } from "@/lib/api-origin";
+import {redirectURL} from '@/lib/redirectURL';
 
 /* ────────── verify the live session on every protected route request ────────── */
 export async function middleware(request: NextRequest) {
@@ -10,7 +11,7 @@ export async function middleware(request: NextRequest) {
   const token = request.cookies.get("alpine_simple_session")?.value;
   if (!token) {
     if (path === "/login") return NextResponse.next();
-    return NextResponse.redirect(new URL("/login", request.url));
+    return NextResponse.redirect(redirectURL(request,"/login"));
   }
   let user: AuthUser | null = null;
   try {
@@ -22,10 +23,10 @@ export async function middleware(request: NextRequest) {
   } catch {}
   if (!user) {
     if (path === "/login") return NextResponse.next();
-    return NextResponse.redirect(new URL("/login", request.url));
+    return NextResponse.redirect(redirectURL(request,"/login"));
   }
   if (path === "/login" || !canAccessPath(user, path))
-    return NextResponse.redirect(new URL(landingPath(user), request.url));
+    return NextResponse.redirect(redirectURL(request,landingPath(user)));
   const response = NextResponse.next();
   response.headers.set("Cache-Control", "private, no-store");
   // Only authenticated bill documents may load inside our own print iframe.
@@ -46,6 +47,7 @@ export const config = {
     "/menu/:path*",
     "/menu-code-print/:path*",
     "/inventory/:path*",
+    "/stock/:path*",
     "/procurement/:path*",
     "/procurement-print/:path*",
     "/tables/:path*",

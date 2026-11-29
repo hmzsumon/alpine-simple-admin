@@ -1,5 +1,6 @@
 /* ── Provider: AuthProvider ────────────────────────────────────────────── */
 "use client";
+import '@/lib/lanRequestIds';
 /* ────────── imports ────────── */
 import {
   createContext,

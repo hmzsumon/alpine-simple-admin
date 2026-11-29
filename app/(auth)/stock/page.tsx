@@ -1,0 +1,1 @@
+import {redirect} from 'next/navigation';import {currentUser} from '@/lib/server/api';import SimpleStock from '@/components/stock/SimpleStock';export default async function Page(){const user=await currentUser();if(!user||!['owner','admin'].includes(user.role)||!user.permissions.includes('inventory:read'))redirect('/profile');return <SimpleStock/>;}

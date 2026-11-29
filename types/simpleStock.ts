@@ -1,0 +1,2 @@
+export type StockRow={menuId:string;name:string;nameBn?:string;code?:string;unit:string;opening:number;received:number;sold:number;waste:number;balance:number};
+export type StockView={date:string;today:string;rows:StockRow[];menu:{id:string;code?:string;name:string;nameBn?:string}[];opened:boolean;closedAt:string|null;closingRows:StockRow[];history:{_id:string;kind:string;at:string;actor:string;note:string;entries:{menuId:string;quantity:number}[]}[];salesNeverBlocked:boolean;salesRevision:number};

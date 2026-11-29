@@ -1,0 +1,5 @@
+Adds independent Admin stock management: item tracking, morning opening, additional stock, reasoned waste, daily closing and history. Stock balances read final bill quantities from live and archived main/second Counter data, overriding duplicate or reopened snapshots. Negative stock and an unopened/closed stock day never block any order or payment because no inventory check is added to financial commits. Late stock adds back to the negative balance. Stock closing snapshots are preserved while subsequent synced sales remain visible.
+
+Owner/Admin can sign in from a tablet on the restaurant LAN using Admin port 4251. The Admin listener accepts LAN connections while keeping authentication, same-origin writes and server role checks. The existing Private LAN firewall action covers API and Admin TCP ports only for the local subnet/private profile. LAN browsers receive secure UUID request identity support without requiring crypto.randomUUID.
+
+Waiter 1.0.26-simple uses compact Supervisor bootstrap and paginated bill history. No Counter installer update is required; Counter 1.0.44 remains supported.
