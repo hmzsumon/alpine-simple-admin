@@ -77,7 +77,7 @@ export function applyCommand(original:Snapshot,event:DesktopCommand,operator?:Au
   }else if(event.action==='movement'){
    const m=movement(day,state.orders,body,user,event.id,at);m.no=(m.kind==='in'?'IN-':'OUT-')+day.id.replace(/-/g,'')+'-'+c.deviceId.slice(0,6)+'-'+event.sequence;day.movements.push(m);day.sequence++;
   }else if(event.action==='close'){
-   day=closeDay(day,state.orders,body.amount,body.reason,user,at);
+   day=closeDay(day,state.orders,body.amount,body.reason,user,at,body);
   }else throw new ApiError(400,'Unsupported desktop action.');
  }
  state.day=day;state.lastSequence=event.sequence;state.lastHash=fingerprint(event);return state;

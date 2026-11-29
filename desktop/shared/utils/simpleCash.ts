@@ -1,3 +1,4 @@
+import {closingCash} from './closingCash';
 /* ────────── pure financial rules: sales, physical cash and platform receivables never mix ────────── */
 import {ApiError} from "./ApiError";
 import {isOrderQuantity} from './orderQuantity';
@@ -39,9 +40,9 @@ export function acceptHandover(day:CashDay,actorId:string,at:string) {
   const handover=day.pending;if(!handover||handover.toId!==actorId)throw new ApiError(403,"হস্তান্তরটি আপনার জন্য নয়।");
   return {...day,custodianId:handover.toId,custodianName:handover.toName,pending:undefined,handovers:[...day.handovers,{...handover,acceptedAt:at}]};
 }
-export function closeDay(day:CashDay,orders:Order[],counted:unknown,reason:unknown,actor:{id:string;name:string},at:string) {
+export function closeDay(day:CashDay,orders:Order[],counted:unknown,reason:unknown,actor:{id:string;name:string},at:string,details:Record<string,unknown>={}) {
   canOperate(day,actor);const report=dayReport(day,orders);if(report.due>0)throw new ApiError(409,"বাকি বিল মেটান। ভুল অর্ডার হলে বাতিল করুন। তারপর দিন বন্ধ করুন।");
   const amount=cents(counted),difference=amount-report.expectedCash;
-  return {...day,closedAt:at,closedBy:actor.name,countedCents:amount,differenceCents:difference,closeReason:difference?text(reason,"ঘাটতি / বাড়তির কারণ",300):typeof reason==="string"?reason.slice(0,300):""};
+  return {...day,...closingCash(details,amount),closedAt:at,closedBy:actor.name,countedCents:amount,differenceCents:difference,closeReason:difference?text(reason,"ঘাটতি / বাড়তির কারণ",300):typeof reason==="string"?reason.slice(0,300):""};
 }
 

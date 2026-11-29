@@ -1,1 +1,1 @@
-export type PrintPart='bill'|'kitchen'|'token';
+export type PrintPart='bill'|'kitchen'|'token'|'closing';
