@@ -1,0 +1,25 @@
+'use client';
+import {useState} from 'react';
+import type {StockRow,StockView} from '@/types/simpleStock';
+import {stockCategories,stockCategoryMatches,stockCodes} from '@/utils/stockCategories';
+import SearchableSelect from '@/components/ui/SearchableSelect';
+import StockUnitSelect from './StockUnitSelect';
+import StockCategorySelect from './StockCategorySelect';
+import StockQuantityEntry from './StockQuantityEntry';
+const names:Record<string,string>={configure:'স্টক ট্র্যাকিং',opening:'সকালের স্টক',receive:'স্টক যোগ',waste:'ওয়েস্ট',close:'রাতের ক্লোজিং'};
+type Props={data:StockView;kind:string;row?:StockRow;initialCategory:string;busy:boolean;pending:boolean;error:string;close:()=>void;command:(input:Record<string,unknown>,retry?:boolean)=>Promise<boolean>};
+export default function StockEditor({data:d,kind,row,initialCategory,busy,pending,error,close,command}:Props){
+ const index=stockCategories(d),[category,setCategory]=useState(initialCategory),[search,setSearch]=useState(row?.nameBn||row?.name||''),[selected,setSelected]=useState(row?.menuId||''),[quantity,setQuantity]=useState(''),[unit,setUnit]=useState('পিস'),[note,setNote]=useState(''),[values,setValues]=useState<Record<string,string>>(()=>kind==='opening'?Object.fromEntries(d.rows.map(r=>[r.menuId,String(Math.max(0,r.opening))])):{}),[validation,setValidation]=useState('');
+ const batch=kind==='opening'||kind==='receive',entered=d.rows.filter(r=>Number(values[r.menuId])>0),invalid=d.rows.some(r=>{const text=values[r.menuId]?.trim();if(!text)return false;const n=Number(text);return !Number.isFinite(n)||n<0||n>1000000||Math.abs(n*1000-Math.round(n*1000))>0.000001;}),choices=kind==='configure'?d.menu.filter(m=>stockCategoryMatches(index,m.id,category,true)):d.rows.filter(r=>stockCategoryMatches(index,r.menuId,category));
+ async function submit(){
+  if(busy||pending)return;
+  if(batch&&(invalid||kind==='receive'&&!entered.length)){setValidation('অন্তত একটি আইটেমে সঠিক পরিমাণ দিন। সর্বোচ্চ ৩ দশমিক ব্যবহার করুন।');return;}
+  // All entered categories commit together; a visible filter never changes the payload.
+  const entries=kind==='opening'?d.rows.map(r=>({menuId:r.menuId,quantity:Number(values[r.menuId]||0)})):kind==='receive'?entered.map(r=>({menuId:r.menuId,quantity:Number(values[r.menuId])})):kind==='close'?[]:kind==='configure'?[{menuId:selected,enabled:true,unit}]:[{menuId:selected,quantity:Number(quantity)}];
+  if(await command({action:kind,entries,note}))close();
+ }
+ return <div className="stock-backdrop" role="presentation"><section className={'stock-dialog'+(batch?' stock-dialog-wide':'')} role="dialog" aria-modal="true" aria-label={names[kind]}><div className="stock-dialog-heading"><h3>{names[kind]}</h3><button className="secondary" disabled={busy} onClick={close}>ফিরে যান</button></div>{(error||validation)&&<p role="alert" className="stock-error">{validation||error}</p>}{pending&&<button className="primary" disabled={busy} onClick={async()=>{if(await command({},true))close();}}>একই অনুরোধ Retry করুন</button>}<form onSubmit={e=>{e.preventDefault();void submit();}}><fieldset disabled={busy||pending}>
+ {batch?<StockQuantityEntry rows={d.rows} index={index} category={category} changeCategory={setCategory} search={search} setSearch={setSearch} values={values} change={(id,value)=>{setValues(current=>({...current,[id]:value}));setValidation('');}} opening={kind==='opening'} focusId={row?.menuId||''}/>:kind==='close'?<p>বর্তমান বিক্রি ও ওয়েস্টের হিসাবে ক্লোজিং সংরক্ষণ হবে। এটি অর্ডার বা বিক্রি বন্ধ করবে না।</p>:<><StockCategorySelect index={index} value={category} onChange={value=>{setCategory(value);setSelected('');}} label="স্টকের ক্যাটাগরি"/><label>আইটেম<SearchableSelect required value={selected} onChange={e=>setSelected(e.target.value)}><option value="">আইটেম বেছে নিন</option>{choices.map(item=><option key={'menuId'in item?item.menuId:item.id} value={'menuId'in item?item.menuId:item.id}>{'menuId'in item?stockCodes(index,item):item.code} · {item.nameBn||item.name}</option>)}</SearchableSelect></label>{kind==='configure'?<label>ইউনিট<StockUnitSelect value={unit} onChange={setUnit}/></label>:<label>পরিমাণ<input required type="number" min="0.001" max="1000000" step="0.001" value={quantity} onChange={e=>setQuantity(e.target.value)}/></label>}</>}
+ {batch&&invalid&&<p className="stock-error" role="alert">সঠিক পরিমাণ দিন: ০ থেকে ১০,০০,০০০; সর্বোচ্চ ৩ দশমিক। ক্যাটাগরি বদলে আগের লেখা পরিমাণও সংশোধন করতে পারবেন।</p>}<label>{kind==='waste'?'ওয়েস্টের কারণ':'নোট (ঐচ্ছিক)'}<textarea required={kind==='waste'} maxLength={500} value={note} onChange={e=>setNote(e.target.value)}/></label><div className="stock-tools stock-editor-actions"><button type="button" className="secondary" onClick={close}>বন্ধ করুন</button><button data-stock-save="true" className="primary" type="submit" disabled={batch&&(invalid||kind==='receive'&&!entered.length)}>{busy?'সেভ হচ্ছে…':kind==='receive'?entered.length+'টি আইটেমের স্টক সেভ করুন':'সেভ করুন'}</button></div>
+ </fieldset></form></section></div>;
+}
