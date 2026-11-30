@@ -1,0 +1,3 @@
+Admin → Counter setup now provides a separate Bengali On/Off switch for each counter's closing receipt printing. Admin/Owner can change it while the Windows drawer stays open; the setting reaches the Counter on synchronization and remains available offline.
+
+Disabled receipts do not affect cash closing, signatures/count data, archived reports or bill printing. Counter 1.0.48 honours this preference for automatic and deliberate closing reprints, cancelling waiting closing slips when a disabled setting is received. Previously submitted physical jobs cannot be recalled from the printer. Existing counters keep receipt printing enabled until Admin changes it.

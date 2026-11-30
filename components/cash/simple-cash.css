@@ -25,3 +25,9 @@
 .counter-combine-preview p { @apply my-2 text-sm; }
 .counter-combine-preview small { @apply block text-xs leading-6 text-slate-400; }
 .counter-combine-help { @apply mb-4; }
+
+/* Closing receipt preference uses readable on/off colours in the ERP table. */
+.closing-receipt-toggle { min-width:70px; min-height:34px; padding:6px 14px; border:1px solid; border-radius:18px; font-size:13px; font-weight:600; white-space:nowrap; }
+.closing-receipt-toggle.is-on { color:#065f46; background:#ecfdf5; border-color:#6ee7b7; }
+.closing-receipt-toggle.is-off { color:#334155; background:#f1f5f9; border-color:#cbd5e1; }
+.closing-receipt-toggle:disabled { opacity:.65; cursor:wait; }
