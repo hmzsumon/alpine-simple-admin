@@ -12,6 +12,7 @@ import Link from "next/link";
 import SearchBox from "@/components/ui/SearchBox";
 import DeletedOrderHistory from "./DeletedOrderHistory";
 import AutoPrintSetup from "./AutoPrintSetup";
+import {useSalesPage} from "@/hooks/useSalesPage";
 import OrderTable from "@/components/orders/OrderTable";
 
 export default function OrderManagement() {
@@ -21,7 +22,8 @@ export default function OrderManagement() {
   const { search, setSearch, busy, orders, exportOrders, status } =
     useAdminContext();
 
-  const visible = orders.filter((o) => kind === "all" || (kind === "parcel" ? o.items.some((l) => l.fulfillment === "parcel") : o.items.some((l) => l.fulfillment !== "parcel")));
+  const salesPage=useSalesPage(orders);
+  const visible = salesPage.orders.filter((o) => kind === "all" || (kind === "parcel" ? o.items.some((l) => l.fulfillment === "parcel") : o.items.some((l) => l.fulfillment !== "parcel")));
   const paid = visible.filter((o) => paidOrder(o) && o.status !== "Cancelled");
   const parcelSales = paid.reduce((s, o) => s + o.items.filter((l) => l.fulfillment === "parcel").reduce((n, l) => n + l.price * l.quantity, 0), 0);
   const dineSales = paid.reduce((s, o) => s + o.items.filter((l) => l.fulfillment !== "parcel").reduce((n, l) => n + l.price * l.quantity, 0), 0);
@@ -40,6 +42,7 @@ export default function OrderManagement() {
       <div className="filters"><select aria-label="Order channel" value={kind} onChange={(e) => setKind(e.target.value)}><option value="all">All Order</option><option value="parcel">Parcel আছে</option><option value="dine">এখানে খাওয়া আছে</option></select>
         <SearchBox value={search} onChange={setSearch} />
       </div>
+      {salesPage.enabled&&<p className="muted text-xs">রাত ১টায় বকেয়া ও সিঙ্ক শেষ হলে বিক্রির তালিকা নতুন দিনের জন্য খালি হয়। পুরোনো হিসাব Sales & category reports-এ আছে।</p>}
       <OrderTable orders={visible} onStatus={status} busy={busy} />
       {can("orders:delete") && <DeletedOrderHistory key={orders.length} />}
     </section>
