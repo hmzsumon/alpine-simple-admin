@@ -1,0 +1,3 @@
+'use client';
+import {STOCK_SERVINGS} from '@/utils/stockServing';
+export default function StockServingSelect({quantity,onChange}:{quantity:string;onChange:(quantity:string)=>void}){return <label>বিক্রির পরিবেশন<select aria-label="বিক্রির পরিবেশন" value={STOCK_SERVINGS.some(s=>s.quantity===Number(quantity))?String(Number(quantity)):'custom'} onChange={e=>{if(e.target.value!=='custom')onChange(e.target.value);else{const input=e.currentTarget.closest('.stock-recipe-line')?.querySelector<HTMLInputElement>('input[type=number]');input?.focus();input?.select();}}}>{STOCK_SERVINGS.map(s=><option key={s.label} value={s.quantity}>{s.label} = {s.quantity} হাফ</option>)}<option value="custom">নিজে পরিমাণ দিন / কাস্টম ডিশ</option></select></label>;}
