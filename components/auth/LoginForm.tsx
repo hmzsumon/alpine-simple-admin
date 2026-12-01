@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 
 /* ────────── restaurant staff sign in ────────── */
-export default function LoginForm({ownerMode=false}:{ownerMode?:boolean}) {
+export default function LoginForm() {
   const [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [show, setShow] = useState(false);
@@ -34,7 +34,7 @@ export default function LoginForm({ownerMode=false}:{ownerMode?:boolean}) {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Unable to sign in");
-      router.replace(ownerMode&&result.user?.role==="owner"?"/owner":result.redirect);
+      router.replace(result.redirect);
       router.refresh();
     } catch (error) {
       setError(error instanceof Error ? error.message : "Sign-in failed");
@@ -42,7 +42,7 @@ export default function LoginForm({ownerMode=false}:{ownerMode?:boolean}) {
     }
   }
   return (
-    <main className={"login-screen"+(ownerMode?" owner-login-screen":"")}>
+    <main className="login-screen">
       <section className="login-story">
         <div className="login-brand">
           <img className="admin-brand-image" src="/alpine-brand.png" alt="Alpine Restaurant" width={60} height={60} />
@@ -72,8 +72,8 @@ export default function LoginForm({ownerMode=false}:{ownerMode?:boolean}) {
       <section className="login-card">
         <img className="admin-brand-image mb-4" src="/alpine-brand.png" alt="Alpine Restaurant" width={48} height={48} />
         <span className="eyebrow">WELCOME BACK</span>
-        <h2>{ownerMode?"Owner ওভারভিউতে লগইন":"Sign in to your workspace"}</h2>
-        <p>{ownerMode?"বিদ্যমান Owner মোবাইল নম্বর / ইমেইল ও পাসওয়ার্ড দিন।":"Use the account provided by your restaurant owner."}</p>
+        <h2>Sign in to your workspace</h2>
+        <p>Use the account provided by your restaurant owner.</p>
         <form onSubmit={submit}>
           <label>
             Mobile number / email
