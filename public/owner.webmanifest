@@ -1,0 +1,17 @@
+{
+  "id": "/owner",
+  "name": "Alpine Owner",
+  "short_name": "Alpine Owner",
+  "description": "Alpine Restaurant-এর ওনার ওভারভিউ",
+  "lang": "bn",
+  "start_url": "/owner",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#163a67",
+  "background_color": "#f4f7fb",
+  "icons": [
+    {"src": "/app-icons/owner/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/app-icons/owner/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}

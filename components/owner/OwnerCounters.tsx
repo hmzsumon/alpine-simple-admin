@@ -1,0 +1,7 @@
+import {ChevronRight,Store} from "lucide-react";import type {OwnerOverviewData} from "@/types/ownerOverview";import {ownerMoney,ownerNumber} from "@/utils/ownerMobile";
+export default function OwnerCounters({data,choose}:{data?:OwnerOverviewData;choose:(id:string)=>void}){
+ return <section className="om-panel" aria-label="কাউন্টারভিত্তিক বিক্রি"><div className="om-section-heading"><div><h2>কাউন্টারের বিক্রি</h2><p>কাউন্টার ছুঁয়ে তার পুরো হিসাব দেখুন</p></div><Store size={20} aria-hidden="true"/></div><div className="om-counters">{!data?<p className="om-empty">কাউন্টারের হিসাব লোড হচ্ছে…</p>:data.counters.map(counter=><button type="button" className={"om-counter "+(data.counterId===counter.id?"is-selected":"")} key={counter.id} aria-pressed={data.counterId===counter.id} onClick={()=>choose(counter.id===data.counterId?"":counter.id)}><span className="om-counter-name"><small>{counter.code||"কাউন্টার"}{counter.combined?" · কম্বাইন্ড":""}</small><strong>{counter.name}</strong></span><span className="om-counter-sales">{ownerMoney(counter.sales)}</span><span className="om-counter-foot">{ownerNumber(counter.orders)}টি বিল <ChevronRight size={14}/></span></button>)}</div>
+ {data?.hasCombined&&<p className="om-note">কম্বাইন্ড হলের বিল মূল কাউন্টারের বিক্রিতে অন্তর্ভুক্ত।</p>}
+ {!!data?.halls.length&&<details className="om-halls"><summary>হল অনুযায়ী বিক্রি দেখুন</summary>{data.halls.map(hall=><div key={hall.id}><span>{hall.name}<small>{ownerNumber(hall.orders)}টি বিল</small></span><strong>{ownerMoney(hall.sales)}</strong></div>)}</details>}
+ </section>;
+}

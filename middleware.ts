@@ -11,7 +11,7 @@ export async function middleware(request: NextRequest) {
   const token = request.cookies.get("alpine_simple_session")?.value;
   if (!token) {
     if (path === "/login") return NextResponse.next();
-    return NextResponse.redirect(redirectURL(request,"/login"));
+    const login=redirectURL(request,"/login");if(path==="/owner"||path.startsWith("/owner/"))login.searchParams.set("next","/owner");return NextResponse.redirect(login);
   }
   let user: AuthUser | null = null;
   try {
@@ -23,10 +23,10 @@ export async function middleware(request: NextRequest) {
   } catch {}
   if (!user) {
     if (path === "/login") return NextResponse.next();
-    return NextResponse.redirect(redirectURL(request,"/login"));
+    const login=redirectURL(request,"/login");if(path==="/owner"||path.startsWith("/owner/"))login.searchParams.set("next","/owner");return NextResponse.redirect(login);
   }
   if (path === "/login" || !canAccessPath(user, path))
-    return NextResponse.redirect(redirectURL(request,landingPath(user)));
+    return NextResponse.redirect(redirectURL(request,path==="/login"&&request.nextUrl.searchParams.get("next")==="/owner"&&canAccessPath(user,"/owner")?"/owner":landingPath(user)));
   const response = NextResponse.next();
   response.headers.set("Cache-Control", "private, no-store");
   // Only authenticated bill documents may load inside our own print iframe.
@@ -38,7 +38,7 @@ export async function middleware(request: NextRequest) {
 }
 export const config = {
   matcher: [
-    "/login",
+    "/login", "/owner/:path*",
     "/cash-counters/:path*","/daily-print/:path*","/cash/:path*","/cash-print/:path*","/reports/:path*","/payment-methods/:path*",
     "/developer/:path*","/server-control/:path*",
     "/dashboard/:path*",
