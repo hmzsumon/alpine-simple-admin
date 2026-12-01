@@ -24,6 +24,7 @@ export type Order = { kitchenOrderId?:string;kitchenVersion?:string; note?:strin
   simpleDayId?:string;simpleCounterId?:string;simpleCounterName?:string; salesChannel?:"dine_in"|"takeaway"|"foodpanda";externalOrderId?:string;simpleBillNo?:string;payments?:import("./simpleCash").BillPayment[];
   orderType?: "dine_in" | "takeaway";
   parcelToken?: string;
+  parcelBoyName?: string;
   customerName?: string;
   customerPhone?: string;
   packingCharge?: number;
@@ -75,4 +76,3 @@ export type AppData = {
   printers: Printer[];
   expenses: { id: string; name: string; amount: number; date: string }[];
 };
-

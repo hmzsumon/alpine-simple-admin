@@ -1,0 +1,1 @@
+Parcel bills show a chosen parcel boy, with Rohim as the default. Cashier attribution remains unchanged in financial records. The name survives saved drafts, offline orders and reprints. Update Local Server to 1.1.31 and sync to enable choosing a name; older server connections print Rohim.

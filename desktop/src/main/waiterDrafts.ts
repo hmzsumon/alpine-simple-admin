@@ -2,9 +2,10 @@
 import type {DatabaseSync} from 'node:sqlite';
 import {randomUUID} from 'node:crypto';
 import type {Snapshot} from '../../shared/desktop/contracts';
+import {parcelBoyName} from '../../shared/utils/parcelBoy';
 import {canSetOrderPrice} from '../../shared/utils/orderPricing';
 interface DraftLine {menuId:string;quantity:number;unitPrice?:number;}
-interface DraftData {salesChannel:'dine_in'|'takeaway'|'foodpanda';waiterId?:string;table?:string;items:DraftLine[];packingCharge:string;discount?:string;customerName:string;customerPhone:string;namedDraftId?:string;namedDraftRevision?:number;}
+interface DraftData {parcelBoyName?:string;salesChannel:'dine_in'|'takeaway'|'foodpanda';waiterId?:string;table?:string;items:DraftLine[];packingCharge:string;discount?:string;customerName:string;customerPhone:string;namedDraftId?:string;namedDraftRevision?:number;}
 export interface WaiterDraft {id:string;revision:number;updatedAt:string;savedBy?:string;savedByName?:string;createdBy?:string;createdByName?:string;waiterName?:string;data:DraftData;}
 export class WaiterDrafts {
  constructor(private db:DatabaseSync,private context:()=>{scope:string;snapshot:Snapshot;actor?:{id:string;name:string}}){db.exec('CREATE TABLE IF NOT EXISTS waiter_drafts(id TEXT PRIMARY KEY,scope TEXT NOT NULL,json TEXT NOT NULL)');}
@@ -23,7 +24,7 @@ export class WaiterDrafts {
   if(!previous&&this.list().length>=500)throw Error('Finish or delete old drafts before saving more.');
   const packing=value.salesChannel==='foodpanda'?'0':String(value.packingCharge||'0');if(!/^\d+(?:\.\d{1,2})?$/.test(packing)||Number(packing)>10000)throw Error('Check the packing charge.');
   const discount=String(value.discount||'0'),gross=items.reduce((sum,line)=>sum+Math.round((line.unitPrice??c.menu.find(item=>item.id===line.menuId)?.price??0)*100)*line.quantity,Math.round(Number(packing)*100));if(!/^\d+(?:\.\d{1,2})?$/.test(discount)||!Number.isSafeInteger(Math.round(Number(discount)*100))||Number(discount)>100000000||Math.round(Number(discount)*100)>gross)throw Error('Discount cannot exceed the bill total and must have up to two decimals.');if(Number(discount)>0&&(!c.orderEntryDiscount||c.mode!=='assistant'&&!c.user.permissions.includes('payments:collect')))throw Error('Connect the updated server before applying an order discount.');
-  const row:WaiterDraft={id:previous?.id||randomUUID(),revision:(previous?.revision||0)+1,updatedAt:new Date().toISOString(),savedBy:by.id,savedByName:by.name,createdBy:previous?.createdBy||by.id,createdByName:previous?.createdByName||by.name,waiterName:c.waiters.find(w=>w.id===value.waiterId)?.name,data:{salesChannel:value.salesChannel,...(value.salesChannel==='dine_in'?{waiterId:value.waiterId,table:value.table}:{}),items,packingCharge:packing,discount,customerName:String(value.customerName||'').slice(0,100),customerPhone:String(value.customerPhone||'').slice(0,30)}};
+  const row:WaiterDraft={id:previous?.id||randomUUID(),revision:(previous?.revision||0)+1,updatedAt:new Date().toISOString(),savedBy:by.id,savedByName:by.name,createdBy:previous?.createdBy||by.id,createdByName:previous?.createdByName||by.name,waiterName:c.waiters.find(w=>w.id===value.waiterId)?.name,data:{...(value.salesChannel!=='dine_in'&&c.parcelReceiptNames&&value.parcelBoyName!==undefined?{parcelBoyName:parcelBoyName(value.parcelBoyName)}:{}),salesChannel:value.salesChannel,...(value.salesChannel==='dine_in'?{waiterId:value.waiterId,table:value.table}:{}),items,packingCharge:packing,discount,customerName:String(value.customerName||'').slice(0,100),customerPhone:String(value.customerPhone||'').slice(0,30)}};
   this.db.prepare('INSERT INTO waiter_drafts VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET json=excluded.json').run(row.id,scope,JSON.stringify(row));return row;
  }
  remove(id:string,revision:number){const {scope}=this.current();if(!this.db.prepare('SELECT id FROM waiter_drafts WHERE id=? AND scope=?').get(id,scope))return;const row=this.record(id,scope);if(row.revision!==revision)throw Error('This draft changed. Reopen its latest version.');this.db.prepare('DELETE FROM waiter_drafts WHERE id=? AND scope=?').run(id,scope);}
