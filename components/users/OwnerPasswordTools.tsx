@@ -10,7 +10,7 @@ import PasswordInput from "@/components/ui/PasswordInput";
 export default function OwnerPasswordTools({id,name,isOwner,reload}:{id:string;name:string;isOwner:boolean;reload:()=>Promise<void>}){
  const {user}=useAuth();const [password,setPassword]=useState(""),[busy,setBusy]=useState(false),[editing,setEditing]=useState(false),[draft,setDraft]=useState("");
  useEffect(()=>{if(!password)return;const hide=()=>{if(document.hidden)setPassword("");};document.addEventListener("visibilitychange",hide);const timer=setTimeout(()=>setPassword(""),60000);return()=>{clearTimeout(timer);document.removeEventListener("visibilitychange",hide);};},[password]);
- if(user.role!=="owner"||user.roleId)return null;
+ if(user.role!=="owner"||user.roleId&&!user.superAdmin)return null;
  if(isOwner)return <span className="muted text-xs">Use My account</span>;
  async function reveal(){if(password){setPassword("");return;}setBusy(true);try{const r=await adminFetch(`/api/users/${id}/password/reveal`,{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});const data=await r.json();if(!r.ok)throw Error(data.error);setPassword(data.password);}catch(e){notify(e instanceof Error?e.message:"Could not view password","error");}finally{setBusy(false);}}
  async function copy(){try{await navigator.clipboard.writeText(password);notify("Password copied. Share it only with this employee.");}catch{notify("Could not copy. Use a secure HTTPS connection and try again.","error");}}

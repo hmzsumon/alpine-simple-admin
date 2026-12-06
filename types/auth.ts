@@ -37,6 +37,7 @@ export type Permission =
   | "operations:read" | "operations:prepare" | "operations:serve";
 export interface StaffRole { systemKey?:string; id: string; name: string; baseRole: Role; permissions: Permission[]; mobileMode: "waiter" | "operator" | "supervisor" | "none"; builtin: boolean; active: boolean; }
 export interface AuthUser {
+  superAdmin?:boolean;
   id: string;
   name: string;
   email: string;

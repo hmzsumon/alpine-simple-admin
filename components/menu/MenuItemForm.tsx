@@ -17,6 +17,7 @@ export default function MenuItemForm() {
   /* ────────── workspace state ────────── */
   const { data, setNotice, setModal, editing, busy, save, categories, category, kitchens } =
     useAdminContext();
+  const baseline=useRef(data);
   const [imageUrl, setImageUrl] = useState(editing?.imageUrl || "");
   const [uploading, setUploading] = useState(false);
   const committed = useRef(false);
@@ -61,11 +62,11 @@ export default function MenuItemForm() {
         }
         if (
           await save({
-            ...data,
+            ...baseline.current,
             menu: editing
-              ? data.menu.map((i) => (i.id === editing.id ? item : i))
-              : [...data.menu, item],
-          })
+              ? baseline.current.menu.map((i) => (i.id === editing.id ? item : i))
+              : [...baseline.current.menu, item],
+          },baseline.current)
         ) {
           committed.current = true;
           setModal(null);
@@ -78,8 +79,8 @@ export default function MenuItemForm() {
         committed={committed} savedImageUrl={savedImageUrl}
         onRemoveSaved={async () => {
           if (!editing) return true;
-          return save({ ...data, menu: data.menu.map((item) =>
-            item.id === editing.id ? { ...item, imageUrl: "" } : item) });
+          const next={...baseline.current,menu:baseline.current.menu.map(item=>item.id===editing.id?{...item,imageUrl:''}:item)};
+          const saved=await save(next,baseline.current);if(saved)baseline.current=next;return saved;
         }} />
       <label>
         Item name (English) *

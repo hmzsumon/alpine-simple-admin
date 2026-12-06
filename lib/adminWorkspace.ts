@@ -22,16 +22,19 @@ export async function persistWorkspace(
   revision: number
 ): Promise<WorkspaceResult> {
   const changes: Partial<AppData> = {};
+  const baseline:Record<string,unknown>={};
   for (const key of ["categories", "menu", "orders", "expenses", "printers", "tables", "kitchens", "halls"] as const) {
-    if (JSON.stringify(next[key]) !== JSON.stringify(previous[key]))
+    if (JSON.stringify(next[key]) !== JSON.stringify(previous[key])){
       Object.assign(changes, { [key]: next[key] });
+      baseline[key]=previous[key]??null;
+    }
   }
   if (!Object.keys(changes).length)
     return { data: next, revision, mode: "database" };
   const response = await adminFetch("/api/state", {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ changes, revision }),
+    body: JSON.stringify({ changes, revision,...(Object.keys(changes).every(key=>['categories','menu','tables','kitchens','halls'].includes(key))?{baseline}:{}) }),
   });
   const result = await response.json();
   if (!response.ok) throw new Error(result.error || "Unable to save");

@@ -103,12 +103,12 @@ export function useAdminWorkspace() {
   // Keep drafts open; load the latest workspace once an active editor is closed.
   const queuedLive=useRef(false);
   useEffect(()=>{let stopped=false;const changed=()=>{if(modal||busy){queuedLive.current=true;return;}queuedLive.current=false;void refreshWorkspace().catch(()=>{});};window.addEventListener("alpine:data-changed",changed);if(queuedLive.current&&!stopped)changed();return()=>{stopped=true;window.removeEventListener("alpine:data-changed",changed);};},[modal,busy]);
-  async function save(next: AppData) {
+  async function save(next: AppData, previous:AppData=data) {
     if (mode === "loading" || mode === "error" || busy) return false;
     readVersion.current++;
     setBusy(true);
     try {
-      const result = await persistWorkspace(next, data, revision);
+      const result = await persistWorkspace(next, previous, revision);
       setData(previous=>reconcileCollections(previous,result.data));
       setRevision(result.revision); if(result.orderEpoch!==undefined)setOrderEpoch(result.orderEpoch);
       return true;
