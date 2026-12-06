@@ -1,6 +1,6 @@
 /* ────────── imports ────────── */
 import {
-  BookOpen, Banknote, Settings2, Code2,
+  BookOpen, Banknote, Settings2, Code2, Layers3,
 
   LayoutDashboard,
 
@@ -21,6 +21,7 @@ export const navigation = [
  {name:"Cash register",href:"/cash",icon:Banknote},{name:"Sales & category reports",href:"/reports",icon:BookOpen},{name:"Payment methods",href:"/payment-methods",icon:Wallet},
  {name:"Counter setup",href:"/cash-counters",icon:Settings2},
  {name:"Stock & daily closing",href:"/stock",icon:BookOpen},
+ {name:"Station",href:"/stations",icon:Layers3},
  {name:"Menu & categories",href:"/menu",icon:BookOpen},{name:"Tables & floors",href:"/tables",icon:Table2},{name:"Staff & permissions",href:"/users",icon:Users},
  {name:"Cloud server control",href:"/server-control",icon:Settings2},
  {name:"Developer",href:"/developer",icon:Code2},
@@ -40,6 +41,7 @@ export const heading: Record<string, string> = {
   Orders: "Every order. One place.",
   "Menu & categories": "A menu made for every craving.",
   "Stock & daily closing": "From opening preparation to a balanced closing.",
+  "Station": "Menu groups and Station sales.",
   "Tables & floors": "Make room for great moments.",
   "Kitchen & KOT": "Keep every kitchen in sync.",
   Expenses: "Know where every taka goes.",

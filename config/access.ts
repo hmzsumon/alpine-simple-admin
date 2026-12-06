@@ -4,10 +4,12 @@ import type { AuthUser, Permission } from "@/types/auth";
 export const routePermissions: Record<string, Permission> = {
  "/cash-counters":"cash:manage","/daily-print":"reports:read", "/cash":"cash:read","/cash-print":"reports:read","/reports":"reports:read","/payment-methods":"cash:manage",
   "/dashboard": "overview:read",
+  "/dashboard/details": "orders:read",
   "/orders/new": "orders:create",
   "/orders": "orders:read",
   "/bill": "payments:collect",
   "/menu": "menu:read",
+  "/stations": "menu:read",
   "/menu-code-print": "menu:read",
   "/procurement": "procurement:read",
   "/procurement-print": "procurement:read",

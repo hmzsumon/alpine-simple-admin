@@ -44,6 +44,7 @@ export default function MenuItemForm() {
           nameBn: String(f.get("nameBn")).trim(),
           aliases: [...new Set(String(f.get("aliases") || "").split(/[,，\n]/).map(s => s.trim()).filter(Boolean))],
           category: String(f.get("category")).trim(),
+          reportingStationId:String(f.get('reportingStationId')||''),
           kitchenCopy: editing?.kitchenCopy,
           station: f.get("station") as Station,
           price,
@@ -129,6 +130,7 @@ export default function MenuItemForm() {
           ))}
         </SearchableSelect>
       </label>
+      <label>Station (sales group)<select name="reportingStationId" defaultValue={editing?.reportingStationId||''}><option value="">Unassigned</option>{(data.reportingStations||[]).map(station=><option key={station.id} value={station.id}>{station.name}</option>)}</select><small className="item-note">Group this item for Station sales reports.</small></label>
       <label>
         Internal note
         <input name="note" defaultValue={editing?.note} />

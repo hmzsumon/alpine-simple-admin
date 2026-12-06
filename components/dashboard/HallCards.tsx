@@ -1,0 +1,6 @@
+'use client';
+import {useRef} from 'react';import Link from 'next/link';import type {SalesHall} from '@/types/salesAnalysis';import {overviewDetailHref} from '@/utils/overviewDetails';import {taka} from '@/utils/cashFormat';
+export default function HallCards({halls,date}:{halls:SalesHall[];date:string}){
+ const order=useRef<string[]>([]),known=new Set(halls.map(hall=>hall.id));order.current=[...order.current.filter(id=>known.has(id)),...halls.map(hall=>hall.id).filter(id=>!order.current.includes(id))];
+ return <section><header className="hall-overview-heading"><h2>Selling halls</h2><p>Select a hall to view its orders. Combined counters keep each hall separate.</p></header><div className="hall-overview-grid">{[...halls].sort((a,b)=>order.current.indexOf(a.id)-order.current.indexOf(b.id)).map(hall=><article className="panel hall-overview-card overview-drill-card" key={hall.id}><h3><Link className="overview-drill-link" href={overviewDetailHref({kind:'hall',id:hall.id,date})}>{hall.name}</Link></h3><dl><div><dt>Sales · {hall.orders} bills</dt><dd>{taka(hall.sales)}</dd></div><div><dt>Collected</dt><dd>{taka(hall.collected)}</dd></div><div><dt>Discount</dt><dd>{taka(hall.discount||0)}</dd></div><div><dt>Due</dt><dd>{taka(hall.due)}</dd></div></dl></article>)}</div></section>;
+}
