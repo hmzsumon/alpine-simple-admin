@@ -40,6 +40,8 @@ async function main(){
   const storageKey=crypto.randomBytes(32).toString('base64'),internal=crypto.randomBytes(32).toString('base64url');
   const localEnv={...env,MONGODB_URI:"",ALPINE_SQLITE_FILE:path.join(root,"local.sqlite"),MONGODB_DB:localDb,JWT_SECRET:crypto.randomBytes(48).toString('hex'),ALPINE_LOCAL_HUB:'1',ALPINE_HUB_DIAGNOSTICS:'1',PORT:'4261',ALPINE_HUB_CLOUD:cloudUrl,ALPINE_HUB_ID:grant.id,ALPINE_HUB_DEVICE_KEY:grant.secret,ALPINE_HUB_PRIVATE_KEY:pair.privateKey,ALPINE_HUB_STORAGE_KEY:storageKey,ALPINE_HUB_INTERNAL:internal};
   local=child(process.execPath,['dist/local-sqlite-server.js'],localEnv);await until(()=>fetch(localUrl+'/health').then(r=>r.ok),'Local API');
+  // Updates must install the protected role before any staff/roles page is opened.
+  assert.equal(await ldb.collection('staff_roles').countDocuments({systemKey:'super-admin'}),1);
   // Internet/cloud down: local staff can log in and transact on the same LAN API.
   cloud.kill();await new Promise(r=>cloud.once('exit',r));
   const cashLogin=await request(localUrl,'/api/auth/login',null,{email:cashier.email,password});const waiterLogin=await request(localUrl,'/api/auth/login',null,{email:waiter.email,password});
@@ -67,12 +69,16 @@ async function main(){
   assert.equal((await ldb.collection('admin_users').findOne({_id:owner._id})).sessionVersion,1);
   const jobs=await cdb.collection('hub_jobs').find({}).toArray();assert(jobs.length>=3);assert(jobs.every(j=>!JSON.stringify(j).includes(password)));
   const events=await ldb.collection('hub_outbox').find({}).toArray();assert(events.every(e=>!['admin_sessions','hub_jobs'].includes(e.collection)));
+  // Freeze the fake agent before injecting a checkpoint. A live worker's lock
+  // must be retained; only an expired lock belongs to an interrupted worker.
+  local.kill();await new Promise(r=>local.once('exit',r));
   const checkpoint=await cdb.collection('hub_cloud').findOne({_id:'main'}),lockBatch={from:checkpoint.seq+1,to:checkpoint.seq+1,changes:[]};
   await cdb.collection('hub_cloud').updateOne({_id:'main'},{$set:{lock:'interrupted-fake-cloud-worker',lockHash:cryptoTools.digest(cryptoTools.pack(lockBatch)),lockUntil:new Date(Date.now()+60000)}});
+  await request(cloudUrl,'/api/hub/mirror',grant.secret,{batch:cryptoTools.pack(lockBatch).toString('base64')},409);
+  await cdb.collection('hub_cloud').updateOne({_id:'main'},{$set:{lockUntil:new Date(Date.now()-1000)}});
   const recovered=await request(cloudUrl,'/api/hub/mirror',grant.secret,{batch:cryptoTools.pack(lockBatch).toString('base64')});assert.equal(recovered.sequence,lockBatch.to);
   const result={ok:true,isolated:true,cloudDatabase:cloudDb,localDatabase:localDb,offlineLogin:true,offlineOrderAndPayment:true,requestRetryExactlyOnce:true,offlineRestart:true,backgroundMirror:true,remoteAdmin:true,encryptedRelay:true,realOrders:0,physicalPrints:0};fs.writeFileSync(path.join(proof,'hub-integration.json'),JSON.stringify(result,null,2));console.log(JSON.stringify(result));
   if(process.argv.includes('--manager')){
-   local.kill();await new Promise(r=>local.once('exit',r));
    // This is a disposable fake cloud, not the real restaurant handoff.
    await cdb.collection('hub_cloud').updateOne({_id:'main'},{$set:{phase:'inactive'}});
    // Stage two owns a new fake restaurant after the first API was force-killed.
