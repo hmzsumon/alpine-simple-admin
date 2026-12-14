@@ -5,3 +5,10 @@ export function hasOrderDraft(value:unknown):boolean{
  if(draft.kind==='order-tabs')return !!draft.channels&&typeof draft.channels==='object'&&Object.values(draft.channels).some(hasOrderDraft);
  return Array.isArray(draft.items)&&draft.items.length>0;
 }
+
+// A delayed renderer autosave must not resurrect an entry already committed as a bill.
+export function containsCompletedEntry(value:any,completed:Record<string,string>):boolean{
+ if(!value||typeof value!=='object')return false;
+ if(typeof value.entryId==='string'&&completed[value.entryId])return true;
+ return value.kind==='order-tabs'&&!!value.channels&&Object.values(value.channels).some(draft=>containsCompletedEntry(draft,completed));
+}

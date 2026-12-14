@@ -1,6 +1,7 @@
 /* ────────── imports ────────── */
 import type { Role, Permission } from "../constants/permissions";
 export interface AuthUser {
+  superAdmin?:boolean;
   id: string;
   name: string;
   email: string;

@@ -9,8 +9,8 @@ import StockCategorySelect from './StockCategorySelect';
 import StockQuantityEntry from './StockQuantityEntry';
 import RecentStockAdditions from './RecentStockAdditions';
 const names:Record<string,string>={configure:'Track a stock item',opening:'Opening stock',receive:'Add stock',waste:'Record waste',close:'Daily stock closing',reset:'Reset all stock to zero'};
-type Props={onClosingPrint?:()=>void;data:StockView;kind:string;row?:StockRow;initialCategory:string;busy:boolean;pending:boolean;error:string;close:()=>void;command:(input:Record<string,unknown>,retry?:boolean)=>Promise<boolean>};
-export default function StockEditor({data:d,kind,row,initialCategory,busy,pending,error,close,command,onClosingPrint}:Props){
+type Props={inline?:boolean;onClosingPrint?:()=>void;data:StockView;kind:string;row?:StockRow;initialCategory:string;busy:boolean;pending:boolean;error:string;close:()=>void;command:(input:Record<string,unknown>,retry?:boolean)=>Promise<boolean>};
+export default function StockEditor({data:d,kind,row,initialCategory,busy,pending,error,close,command,onClosingPrint,inline=false}:Props){
  const index=stockCategories(d),[category,setCategory]=useState(initialCategory),[search,setSearch]=useState(row?stockEntryName(row):''),[selected,setSelected]=useState(row?.menuId||''),[quantity,setQuantity]=useState(''),[unit,setUnit]=useState('হাফ পিস'),[note,setNote]=useState('');
  const [values,setValues]=useState<Record<string,string>>(()=>kind==='opening'?Object.fromEntries(d.rows.filter(r=>r.opening>0).map(r=>[r.menuId,String(r.opening)])):{}),[validation,setValidation]=useState(''),[notice,setNotice]=useState(''),[composingDirty,setComposingDirty]=useState(false),[printAfter,setPrintAfter]=useState(false),[confirmReset,setConfirmReset]=useState(false),[resetPreview,setResetPreview]=useState(()=>({salesRevision:d.salesRevision,rows:d.rows.map(r=>({...r}))}));
  const batch=kind==='opening'||kind==='receive',entered=d.rows.filter(r=>Number(values[r.menuId])>0),invalid=Object.values(values).some(value=>stockEntryQuantity(value,kind==='opening')===null),choices=kind==='configure'?d.menu.filter(m=>stockCategoryMatches(index,m.id,category,true)):d.rows.filter(r=>stockCategoryMatches(index,r.menuId,category));
@@ -27,8 +27,8 @@ export default function StockEditor({data:d,kind,row,initialCategory,busy,pendin
   const entries=kind==='opening'?d.rows.map(r=>({menuId:r.menuId,quantity:Number(values[r.menuId]||0)})):kind==='receive'?entered.map(r=>({menuId:r.menuId,quantity:Number(values[r.menuId])})):kind==='close'||kind==='reset'?[]:kind==='configure'?[{menuId:selected,enabled:true,unit}]:[{menuId:selected,quantity:Number(quantity)}];
   if(await command({action:kind,entries,note,...(kind==='reset'?{confirmReset,clearHistory:true,salesRevision:resetPreview.salesRevision,expectedBalances:resetPreview.rows.map(r=>({menuId:r.menuId,balance:r.balance,unit:r.unit}))}:{})}))completed();
  }
- return <div className="stock-backdrop" role="presentation"><section className={'stock-dialog'+(batch?' stock-dialog-wide':'')} role="dialog" aria-modal="true" aria-label={names[kind]}>
-  <div className="stock-dialog-heading"><h3>{names[kind]}</h3><button type="button" className="secondary" disabled={busy} onClick={close}>Close</button></div>
+ return <div className={inline?'stock-page-editor':'stock-backdrop'} role={inline?undefined:'presentation'}><section className={inline?'panel stock-entry-page':'stock-dialog'+(batch?' stock-dialog-wide':'')} role={inline?'region':'dialog'} aria-modal={inline?undefined:true} aria-label={names[kind]}>
+  <div className="stock-dialog-heading"><h3>{names[kind]}</h3><button type="button" className="secondary" disabled={busy} onClick={close}>{inline?'View Stock Reports':'Close'}</button></div>
   {(error||validation)&&<p role="alert" className="stock-error">{validation||error}</p>}{notice&&<p className="stock-success" role="status">{notice}</p>}
   {pending&&<p className="stock-notice">The previous save is not confirmed yet. Retry the same request to avoid adding stock twice. <button type="button" className="primary" disabled={busy} onClick={async()=>{if(await command({},true))completed();}}>Retry save</button></p>}
   <form onSubmit={e=>{e.preventDefault();void submit();}}><fieldset disabled={busy||pending}>
@@ -44,7 +44,7 @@ export default function StockEditor({data:d,kind,row,initialCategory,busy,pendin
    {batch&&invalid&&<p className="stock-error" role="alert">Enter a quantity between {kind==='opening'?'0':'0.001'} and 1,000,000 with no more than 3 decimal places.</p>}
    <label>{kind==='waste'?'Reason for waste':kind==='reset'?'Reason for reset':'Note (optional)'}<textarea required={kind==='waste'||kind==='reset'} maxLength={500} value={note} onChange={e=>setNote(e.target.value)}/></label>
    {kind==='close'&&<label className="stock-check"><input type="checkbox" checked={printAfter} onChange={e=>setPrintAfter(e.target.checked)}/>Print an A4 report after saving the closing</label>}
-   <div className="stock-tools stock-editor-actions"><button type="button" className="secondary" onClick={close}>Close</button><button data-stock-save="true" className="primary" type="submit" disabled={batch&&(invalid||kind==='receive'&&!entered.length)}>{busy?'Saving…':kind==='receive'?'Save stock ('+entered.length+' item'+(entered.length===1?'':'s')+')':kind==='opening'?'Save opening stock':'Save'}</button></div>
+   <div className="stock-tools stock-editor-actions"><button type="button" className="secondary" onClick={close}>{inline?'View Stock Reports':'Close'}</button><button data-stock-save="true" className="primary" type="submit" disabled={batch&&(invalid||kind==='receive'&&!entered.length)}>{busy?'Saving…':kind==='receive'?'Save stock ('+entered.length+' item'+(entered.length===1?'':'s')+')':kind==='opening'?'Save opening stock':'Save'}</button></div>
   </fieldset></form>
   {kind==='receive'&&<RecentStockAdditions data={d}/>}
  </section></div>;

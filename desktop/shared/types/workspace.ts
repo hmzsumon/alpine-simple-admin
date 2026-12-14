@@ -3,6 +3,7 @@ import type { Inventory, StockAvailability } from "./inventory";
 export type Station = string;
 export type RestaurantTable = { id: string; name: string; floor: string; hallId?: string; seats: number };
 export type Kitchen = { id: string; name: string; nameBn?:string; floor: string };
+export type ReportingStation = {id:string;name:string};
 export type MenuItem = {
   aliases?: string[];
   code?: string;
@@ -13,6 +14,7 @@ export type MenuItem = {
   name: string;
   nameBn?: string;
   category: string;
+  reportingStationId?: string;
   kitchenCopy?: boolean;
   station: Station;
   price: number | null;
@@ -71,6 +73,7 @@ export type AppData = {
   inventory?: Inventory;
   stockSummary?: Record<string, StockAvailability>;
   categories?: string[];
+  reportingStations?: ReportingStation[];
   menu: MenuItem[];
   orders: Order[];
   printers: Printer[];

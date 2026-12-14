@@ -4,7 +4,7 @@
 /* ────────── imports ────────── */
 import Link from "next/link";
 import {useRouter} from "next/navigation";
-import type { MouseEvent } from "react";
+import {useEffect,useState,type MouseEvent} from "react";
 import { useAdminContext } from "@/context/AdminContext";
 import {
   ArrowUpRight,
@@ -17,7 +17,8 @@ import {
 import { useAuth } from "@/providers/AuthProvider";
 import { canAccessPath } from "@/config/access";
 import { LogOut } from "lucide-react";
-import { navigation } from "@/config/admin";
+import { sidebarNavigation,type NavigationItem } from "@/config/admin";
+import './sidebar.css';
 
 export default function AdminSidebar() {
   const router=useRouter();
@@ -25,12 +26,19 @@ export default function AdminSidebar() {
   /* ────────── workspace state ────────── */
   const { page, drawer, active, navigate, sidebarCollapsed, toggleSidebar } = useAdminContext();
   const sidebarAction = sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar";
+  const sectionForPage=sidebarNavigation.find(n=>'children'in n&&n.children.some(child=>child.name===page||(child.name==='Sales Reports'&&page==='Order history')))?.name;
+  const [open,setOpen]=useState<Record<string,boolean>>(()=>sectionForPage?{[sectionForPage]:true}:{});
+  useEffect(()=>{if(sectionForPage)setOpen(current=>current[sectionForPage]?current:{...current,[sectionForPage]:true});},[sectionForPage]);
 
   // Leave modified clicks to the browser so new tabs preserve native link behavior.
   function follow(event: MouseEvent<HTMLAnchorElement>, name: string) {
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     navigate(name);
+  }
+  function link(n:NavigationItem){
+    const selected=page===n.name||(n.name==='Sales Reports'&&page==='Order history');
+    return <Link href={n.href} prefetch={false} onMouseEnter={()=>router.prefetch(n.href)} onFocus={()=>router.prefetch(n.href)} key={n.name} title={n.name} aria-label={n.name} className={selected?'selected':''} aria-current={selected?'page':undefined} onClick={event=>follow(event,n.name)}><n.icon size={19}/><span className="nav-item-label">{n.name}</span></Link>;
   }
 
   return (
@@ -57,28 +65,13 @@ export default function AdminSidebar() {
       </div>
       <p className="nav-label">WORKSPACE</p>
       <nav aria-label="Workspace navigation">
-        {navigation
-          .filter((n) => canAccessPath(user, n.href))
-          .map((n) => (
-            <Link
-              href={n.href}
-              prefetch={false}
-              onMouseEnter={()=>router.prefetch(n.href)}
-              onFocus={()=>router.prefetch(n.href)}
-              key={n.name}
-              title={n.name}
-              aria-label={n.name}
-              className={page === n.name ? "selected" : ""}
-              aria-current={page === n.name ? "page" : undefined}
-              onClick={(event) => follow(event, n.name)}
-            >
-              <n.icon size={19} />
-              <span className="nav-item-label">{n.name}</span>
-              {n.name === "Orders" && (
-                <span className="nav-count">{active.length}</span>
-              )}
-            </Link>
-          ))}
+        {sidebarNavigation.map(n=>{
+          if(!('children'in n))return canAccessPath(user,n.href)?link(n):null;
+          const children=n.children.filter(child=>canAccessPath(user,child.href));
+          if(!children.length)return null;
+          const expanded=!!open[n.name],id='sidebar-section-'+n.name.toLowerCase().replaceAll(' ','-');
+          return <div className="sidebar-nav-group" key={n.name}><button type="button" className={'sidebar-group-toggle'+(sectionForPage===n.name?' selected':'')} aria-label={n.name} title={n.name} aria-expanded={expanded} aria-controls={id} onClick={()=>{if(sidebarCollapsed)toggleSidebar();setOpen(current=>({...current,[n.name]:sidebarCollapsed||!expanded}));}}><n.icon size={19}/><span className="nav-item-label">{n.name}</span>{n.name==='Orders'&&<span className="nav-count">{active.length}</span>}<ChevronDown className="sidebar-group-chevron" size={14}/></button><div id={id} className="sidebar-submenu" hidden={!expanded}>{children.map(link)}</div></div>;
+        })}
       </nav>
       <div className="sidebar-note">
         <span className="signal" /> ALPINE SIMPLE · LOCAL

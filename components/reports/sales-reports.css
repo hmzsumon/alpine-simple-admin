@@ -33,5 +33,6 @@
 .sales-status-slot{height:42px;min-width:0;display:flex;align-items:center;overflow:hidden}
 .sales-status-slot>.simple-error{margin:0;padding:7px 10px;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;line-height:20px}
 .sales-status-slot button{margin-left:8px}
+.sales-order-history{margin-top:32px;display:grid;gap:16px}.sales-order-history h2{font-size:22px;color:var(--text)}
 .sales-summary-card{min-height:136px}.sales-summary-card strong{white-space:nowrap;font-variant-numeric:tabular-nums}
 .sales-report-table{table-layout:fixed;min-width:760px}.sales-report-table th:first-child{width:8%}.sales-report-table th:nth-child(2){width:30%}

@@ -13,7 +13,6 @@ import MenuCodeUpdatePanel from "./MenuCodeUpdatePanel";
 import { useAuth } from "@/providers/AuthProvider";
 import { useAdminContext } from "@/context/AdminContext";
 import { Plus, Trash2, FileSpreadsheet } from "lucide-react";
-import CategoryManagement from "./CategoryManagement";
 import { money } from "@/utils/format";
 import SearchBox from "@/components/ui/SearchBox";
 import Empty from "@/components/ui/EmptyState";
@@ -50,13 +49,9 @@ export default function MenuManagement() {
         </div>
         <div className="menu-actions">
         <Link href="/menu/stations" className="secondary">Stations &amp; kitchen printing</Link>
-        <Link href="/menu-code-print" target="_blank" className="secondary">Print item codes</Link><Link href="/menu/categories/Uncategorized" className="secondary">Uncategorized items</Link>
+        <Link href="/menu-code-print" target="_blank" className="secondary">Print item codes</Link><Link href="/categories" className="secondary">Categories</Link>
         {can("menu:manage")&&<button type="button" className="secondary" disabled={busy||showImport||showCodes||mode!=="database"} onClick={()=>setShowCodes(true)}>একসঙ্গে কোড আপডেট</button>}
         {can("menu:manage") && <button type="button" className="secondary" disabled={busy || showImport || mode !== "database"} onClick={() => setShowImport(true)}><FileSpreadsheet size={16}/>Excel Import / Update</button>}
-        <button className="secondary" disabled={!can("menu:manage")}
-          onClick={() => setModal("category")}>
-          <Plus size={16} /> Add category
-        </button>
         <button
           className="primary"
           disabled={!can("menu:manage")}
@@ -71,7 +66,6 @@ export default function MenuManagement() {
       </div>
       {showImport && <MenuImportPanel close={() => setShowImport(false)} />}
       {showCodes&&<MenuCodeUpdatePanel close={()=>setShowCodes(false)}/>}
-      <CategoryManagement />
 
       <div className="filters">
         <SearchBox value={search} onChange={setSearch} />

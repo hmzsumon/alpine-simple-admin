@@ -4,7 +4,7 @@ import {createReadQueue,reconcileCollections} from "@/utils/readQueue";
 /* ────────── imports ────────── */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { navigation } from "@/config/admin";
+import { navigation, navigationAliases, navigationForPath } from "@/config/admin";
 import { initialData } from "@/data/menu";
 import { loadWorkspace, persistWorkspace } from "@/lib/adminWorkspace";
 import { total, paidOrder } from "@/utils/format";
@@ -18,8 +18,7 @@ const weekdayFormat = new Intl.DateTimeFormat("en", {weekday:"short",timeZone:"A
 export function useAdminWorkspace() {
   const router = useRouter();
   const pathname = usePathname();
-  const page =
-    navigation.find((item) => item.href === pathname || pathname.startsWith(item.href + "/"))?.name || "Overview";
+  const page = navigationForPath(pathname)?.name || "Overview";
 
   const [data, setData] = useState<AppData>(initialData);
   const tables = data.tables ?? defaultTables;
@@ -170,7 +169,7 @@ export function useAdminWorkspace() {
   }, [data.orders, today]);
 
   function navigate(name: string) {
-    const destination = navigation.find((item) => item.name === name);
+    const destination = navigation.find((item) => item.name === (navigationAliases[name]||name));
     if (destination) router.push(destination.href);
     setSearch("");
     setCategory("All categories");

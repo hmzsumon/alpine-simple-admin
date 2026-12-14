@@ -9,6 +9,7 @@ export const routePermissions: Record<string, Permission> = {
   "/orders": "orders:read",
   "/bill": "payments:collect",
   "/menu": "menu:read",
+  "/categories": "menu:read",
   "/stations": "menu:read",
   "/menu-code-print": "menu:read",
   "/procurement": "procurement:read",

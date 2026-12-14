@@ -17,7 +17,7 @@ export default function StockQuantityEntry({rows,index,category,changeCategory,s
   if(!row||amount===null){setMessage('Choose a stock item and enter a valid quantity.');return;}
   const value=combineStockQuantity(values[row.menuId],amount,opening);
   if(value===null){setMessage('The total quantity cannot exceed 1,000,000.');return;}
-  change(row.menuId,value);setMessage(stockEntryName(row)+(opening?' updated in the list.':' added to the list.'));setSelected('');setSearch('');setQuantity('1');setShowChoices(false);searchInput.current?.focus();
+  change(row.menuId,value);setMessage(stockEntryName(row)+(opening?' updated in the list.':' added to the list.'));setSelected('');setSearch('');setQuantity('1');searchInput.current?.focus();setShowChoices(false);
  }
  return <div className="stock-order-entry">
   <p>{opening?'Enter the stock available at the start of the day. Sales are deducted automatically.':'Find an item by code or name, enter its quantity and click Add to list. Click Save stock to confirm the additions.'}</p>

@@ -1,0 +1,27 @@
+const test=require('node:test'),assert=require('node:assert/strict'),{Worker}=require('node:worker_threads'),fs=require('node:fs'),path=require('node:path'),os=require('node:os'),{randomUUID}=require('node:crypto'),fixture=require('./fixture.cjs');
+function database(){const worker=new Worker(path.resolve(__dirname,'../dist/database.cjs'),{workerData:{file:path.join(fs.mkdtempSync(path.join(os.tmpdir(),'alpine-entry-fence-')),'counter.sqlite')}}),waiting=new Map();let id=0;worker.on('message',m=>{const item=waiting.get(m.id);waiting.delete(m.id);m.ok?item.resolve(m.value):item.reject(Error(m.error));});return {call:(method,value)=>new Promise((resolve,reject)=>{waiting.set(++id,{resolve,reject});worker.postMessage({id,method,value});}),stop:()=>worker.terminate()};}
+const draft=(quantity=2)=>({entryId:randomUUID(),salesChannel:'dine_in',hallId:'qa-hall',table:'',items:[{menuId:'tea',quantity}],packingCharge:'0'});
+
+test('no-table order commits to its chosen hall; delayed autosave and repeated F5 cannot resurrect or duplicate it',async()=>{
+ const db=database();try{const snapshot=fixture();snapshot.catalog.optionalTables=true;await db.call('setup',{snapshot,server:'http://127.0.0.1:5200'});await db.call('command',{action:'open',data:{amount:'100'}});
+ const first=draft(),other={...draft(7),salesChannel:'foodpanda'},bundle={kind:'order-tabs',activeChannel:'dine_in',channels:{dine_in:first,foodpanda:other}};
+ await db.call('draft',bundle);const saved=await db.call('command',{action:'create',data:first});assert.equal(saved.order.table,'WALK-IN');assert.equal(saved.order.tableName,'No table');assert.equal(saved.order.hallId,'qa-hall');assert.equal(saved.draft.channels.dine_in,undefined);
+ // Reproduce the late autosave that arrived after the bill and print intent committed.
+ await db.call('draft',bundle);let state=await db.call('state');assert.equal(state.draft.channels.dine_in,undefined);assert.equal(state.draft.channels.foodpanda.items[0].quantity,7);
+ const fresh=draft(3);await db.call('draft',{...bundle,channels:{dine_in:fresh,foodpanda:other}});await db.call('draft',bundle);state=await db.call('state');assert.equal(state.draft.channels.dine_in.entryId,fresh.entryId);
+ const repeat=await db.call('command',{action:'create',data:first});assert.equal(repeat.duplicate,true);assert.equal(repeat.order.id,saved.order.id);state=await db.call('state');assert.equal(state.snapshot.orders.length,1);assert.equal(state.prints.length,1);
+ await db.call('command',{action:'pay',orderId:saved.order.id,data:{allocations:[{methodId:'cash',amount:'20'}]}});state=await db.call('state');assert.equal(state.draft.channels.dine_in.entryId,fresh.entryId);assert.equal(state.snapshot.orders[0].payments.length,1);
+ await assert.rejects(db.call('command',{action:'create',data:{...fresh,hallId:'other-hall'}}),/valid hall/);assert.equal((await db.call('state')).draft.channels.dine_in.entryId,fresh.entryId);
+ }finally{await db.stop();}
+});
+test('optional table still rejects an invalid/cross-counter table and does not silently choose between halls',async()=>{
+ const db=database();try{const snapshot=fixture();snapshot.catalog.optionalTables=true;snapshot.catalog.halls.push({id:'other-own-hall',name:'Second Hall',floor:'Second',counterId:'qa'},{id:'foreign',name:'Foreign',floor:'Ground',counterId:'another'});snapshot.catalog.tables.push({id:'T-FOREIGN',name:'9',hallId:'foreign',floor:'Ground',seats:4});await db.call('setup',{snapshot,server:'http://127.0.0.1:5200'});await db.call('command',{action:'open',data:{amount:'0'}});
+ for(const fields of [{table:'T-MISSING'},{table:'T-FOREIGN'},{hallId:''}])await assert.rejects(db.call('command',{action:'create',data:{...draft(),...fields}}),/valid hall/);
+ assert.equal((await db.call('state')).snapshot.orders.length,0);
+ }finally{await db.stop();}
+});
+
+test('second Counter offline completion fences child-window autosaves and repeated saves too',async()=>{
+ const db=database();try{const {applyCommand}=require('../dist/core.cjs');let snapshot=fixture();snapshot.catalog.optionalTables=true;snapshot=applyCommand(snapshot,{protocol:1,id:randomUUID(),sequence:1,deviceId:snapshot.catalog.deviceId,counterId:snapshot.catalog.counter.id,epoch:snapshot.catalog.epoch,catalogId:snapshot.catalog.id,at:new Date().toISOString(),action:'open',data:{amount:'0'}});snapshot.catalog.mode='assistant';snapshot.lastSequence=0;snapshot.grant='';const permit={catalog:structuredClone(snapshot.catalog),dayId:snapshot.day.id,openedAt:snapshot.day.openedAt,approvalAt:new Date().toISOString(),primaryLease:'qa',sessionVersion:0};snapshot.catalog.offlineOrderGrant=Buffer.from(JSON.stringify(permit)).toString('base64url')+'.qa-signature';await db.call('setup',{snapshot,server:'http://127.0.0.1:5200'});const child=await db.call('newWorkspace'),data=draft();await db.call('saveWorkspaceDraft',{id:child.id,draft:data});const saved=await db.call('assistantQueueCreate',{data,workspaceId:child.id});await db.call('saveWorkspaceDraft',{id:child.id,draft:data});assert.equal((await db.call('state',{workspaceId:child.id})).draft,null);const repeat=await db.call('assistantQueueCreate',{data,workspaceId:child.id});assert.equal(repeat.duplicate,true);assert.equal(repeat.order.id,saved.order.id);assert.equal((await db.call('completedEntry',{entryId:data.entryId,workspaceId:child.id})).order.id,saved.order.id);const state=await db.call('state');assert.equal(state.pending,1);assert.equal(state.prints.length,1);assert.equal(state.snapshot.orders.length,1);
+ }finally{await db.stop();}
+});

@@ -42,7 +42,7 @@ export default function OrderManagement() {
       <div className="filters"><select aria-label="Order channel" value={kind} onChange={(e) => setKind(e.target.value)}><option value="all">All Order</option><option value="parcel">Parcel আছে</option><option value="dine">এখানে খাওয়া আছে</option></select>
         <SearchBox value={search} onChange={setSearch} />
       </div>
-      {salesPage.enabled&&<p className="muted text-xs">রাত ১টায় বকেয়া ও সিঙ্ক শেষ হলে বিক্রির তালিকা নতুন দিনের জন্য খালি হয়। পুরোনো হিসাব Sales & category reports-এ আছে।</p>}
+      {salesPage.enabled&&<p className="muted text-xs">রাত ১টায় বকেয়া ও সিঙ্ক শেষ হলে বিক্রির তালিকা নতুন দিনের জন্য খালি হয়। পুরোনো হিসাব Sales Reports-এ আছে।</p>}
       <OrderTable orders={visible} onStatus={status} busy={busy} />
       {can("orders:delete") && <DeletedOrderHistory key={orders.length} />}
     </section>
