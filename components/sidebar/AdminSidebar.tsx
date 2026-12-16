@@ -38,7 +38,7 @@ export default function AdminSidebar() {
   }
   function link(n:NavigationItem){
     const selected=page===n.name||(n.name==='Sales Reports'&&page==='Order history');
-    return <Link href={n.href} prefetch={false} onMouseEnter={()=>router.prefetch(n.href)} onFocus={()=>router.prefetch(n.href)} key={n.name} title={n.name} aria-label={n.name} className={selected?'selected':''} aria-current={selected?'page':undefined} onClick={event=>follow(event,n.name)}><n.icon size={19}/><span className="nav-item-label">{n.name}</span></Link>;
+    return <Link href={n.href} prefetch={false} onMouseEnter={()=>router.prefetch(n.href)} onFocus={()=>router.prefetch(n.href)} key={n.name} title={n.name} aria-label={n.name} className={selected?'selected':''} aria-current={selected?'page':undefined} onClick={event=>follow(event,n.name)}><n.icon size={19}/><span className="nav-item-label">{n.name}</span>{n.name==='Sales Reports'&&<span className="nav-count" aria-label={active.length+' active orders'}>{active.length}</span>}</Link>;
   }
 
   return (
@@ -70,7 +70,7 @@ export default function AdminSidebar() {
           const children=n.children.filter(child=>canAccessPath(user,child.href));
           if(!children.length)return null;
           const expanded=!!open[n.name],id='sidebar-section-'+n.name.toLowerCase().replaceAll(' ','-');
-          return <div className="sidebar-nav-group" key={n.name}><button type="button" className={'sidebar-group-toggle'+(sectionForPage===n.name?' selected':'')} aria-label={n.name} title={n.name} aria-expanded={expanded} aria-controls={id} onClick={()=>{if(sidebarCollapsed)toggleSidebar();setOpen(current=>({...current,[n.name]:sidebarCollapsed||!expanded}));}}><n.icon size={19}/><span className="nav-item-label">{n.name}</span>{n.name==='Orders'&&<span className="nav-count">{active.length}</span>}<ChevronDown className="sidebar-group-chevron" size={14}/></button><div id={id} className="sidebar-submenu" hidden={!expanded}>{children.map(link)}</div></div>;
+          return <div className="sidebar-nav-group" key={n.name}><button type="button" className={'sidebar-group-toggle'+(sectionForPage===n.name?' selected':'')} aria-label={n.name} title={n.name} aria-expanded={expanded} aria-controls={id} onClick={()=>{if(sidebarCollapsed)toggleSidebar();setOpen(current=>({...current,[n.name]:sidebarCollapsed||!expanded}));}}><n.icon size={19}/><span className="nav-item-label">{n.name}</span><ChevronDown className="sidebar-group-chevron" size={14}/></button><div id={id} className="sidebar-submenu" hidden={!expanded}>{children.map(link)}</div></div>;
         })}
       </nav>
       <div className="sidebar-note">
