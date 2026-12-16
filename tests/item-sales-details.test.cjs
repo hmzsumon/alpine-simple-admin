@@ -1,0 +1,9 @@
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm'),ts=require('typescript');
+const cache={};function load(name){if(cache[name])return cache[name];const box={exports:{},URLSearchParams,require:id=>load(id.replace('./',''))};vm.runInNewContext(ts.transpileModule(fs.readFileSync(path.join(__dirname,'../utils',name+'.ts'),'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,box);return cache[name]=box.exports;}
+const {itemSalesHref,itemSalesBackHref,itemSalesScope,reportFiltersFromParams,itemSalesQuery}=load('itemSalesDetails');
+test('category and Station detail links retain applied filters and preserve the exact report row identity',()=>{
+ const filters={from:'2026-12-15',to:'2026-12-16',fromTime:'09:15',toTime:'23:45',waiterId:'waiter-1',hallId:'hall:ground'},item={id:'a&b',name:'Chicken & Rice',category:'Rice'};
+ const href=itemSalesHref(filters,item,{view:'items',returnCategory:'rice'}),query=new URLSearchParams(href.split('?')[1]),scope=itemSalesScope(query,filters);assert.equal(query.get('menuId'),'a&b');assert.equal(scope.name,item.name);assert.equal(scope.itemCategory,'Rice');
+ const back=new URLSearchParams(itemSalesBackHref(query).split('?')[1]);assert.equal(back.get('view'),'items');assert.equal(back.get('category'),'rice');assert.equal(reportFiltersFromParams(back,{}).fromTime,'09:15');
+ const station=new URLSearchParams(itemSalesHref(filters,item,{view:'stations',stationId:'station-handi',returnStationId:''}).split('?')[1]);assert.equal(station.get('itemCategory'),null);assert.equal(station.get('stationId'),'station-handi');assert.equal(new URLSearchParams(itemSalesBackHref(station).split('?')[1]).get('stationId'),'');assert.equal(new URLSearchParams(itemSalesQuery(itemSalesScope(station,filters))).get('from'),filters.from);
+});

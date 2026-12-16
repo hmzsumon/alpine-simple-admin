@@ -22,6 +22,7 @@ export const routePermissions: Record<string, Permission> = {
   "/users": "users:manage",
 };
 export function canAccessPath(user: AuthUser, path: string) {
+  if(path==='/reports/items'||path.startsWith('/reports/items/'))return ['owner','admin'].includes(user.role)&&user.permissions.includes('reports:read')&&user.permissions.includes('orders:read');
   if(path==='/stock'||path.startsWith('/stock/'))return ['owner','admin'].includes(user.role)&&user.permissions.includes('inventory:read');
   if(path==="/kitchen-orders"||path.startsWith("/kitchen-orders/"))return ["owner","admin"].includes(user.role)&&user.permissions.includes("orders:read");
   if(path==="/server-control"||path.startsWith("/server-control/"))return user.role==="owner";

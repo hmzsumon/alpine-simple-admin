@@ -1,0 +1,4 @@
+import type {SalesFilters} from './salesAnalysis';
+export type ItemSalesScope=SalesFilters&{menuId:string;name:string;itemCategory?:string;stationId?:string};
+export type ItemSalesBill={id:string;bill:string;at:string;status:string;waiter:string;enteredBy:string;collectedBy:string[];counter:string;hall:string;table:string;itemQuantity:number;itemGross:number;itemDiscount:number;itemNet:number;billSales:number;billCollected:number;billDue:number;items:{name:string;nameBn:string;quantity:number;price:number;amount:number;selected:boolean}[]};
+export type ItemSalesDetailsData={selection:{menuId:string;name:string;itemCategory?:string;stationId?:string};title:string;code:string;stationName:string|null;filters:SalesFilters&{waiterName:string;hallName:string};totals:{orders:number;quantity:number;gross:number;discount:number;net:number};rows:ItemSalesBill[];totalRecords:number;offset:number;limit:number;updatedAt:string};

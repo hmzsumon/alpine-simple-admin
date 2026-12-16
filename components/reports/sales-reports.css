@@ -31,6 +31,7 @@
 
 /* Background reads never remove the report or change the status area's height. */
 .sales-status-slot{height:42px;min-width:0;display:flex;align-items:center;overflow:hidden}
+.sales-reports-page .item-sales-link{color:var(--text);text-decoration:underline;text-underline-offset:3px}.sales-reports-page .item-sales-link:hover{color:#2563eb}.sales-reports-page .item-sales-action.sales-drilldown,.item-sales-details .sales-drilldown{color:var(--text);background:#2563eb14;border:1px solid var(--border)}
 .sales-status-slot>.simple-error{margin:0;padding:7px 10px;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;line-height:20px}
 .sales-status-slot button{margin-left:8px}
 .sales-order-history{margin-top:32px;display:grid;gap:16px}.sales-order-history h2{font-size:22px;color:var(--text)}

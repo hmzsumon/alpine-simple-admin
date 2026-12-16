@@ -3,14 +3,18 @@
 import {useMemo, useRef, useState} from "react";
 import {ChevronDown, Layers3} from "lucide-react";
 import type {SalesCategory, SalesItem} from "@/types/salesAnalysis";
+import ItemSalesLink from './ItemSalesLink';
+import {ArrowUpRight} from 'lucide-react';
 import {taka} from "@/utils/cashFormat";
 
-export default function CategoryItemSales({categories, items, categoryOptions = []}: {
+export default function CategoryItemSales({categories, items, categoryOptions = [], detailHref, initialCategory=''}: {
   categories: SalesCategory[];
   items: SalesItem[];
   categoryOptions?: string[];
+  detailHref?:(item:SalesItem,selected:string)=>string;
+  initialCategory?:string;
 }) {
-  const [selected, setSelected] = useState("");
+  const [selected, setSelected] = useState(initialCategory);
   const [expanded, setExpanded] = useState<Record<string,boolean>>({});
   const order = useRef<string[]>([]);
   // A live total can change the sales ranking; keep the rows where the user opened them.
@@ -50,13 +54,13 @@ export default function CategoryItemSales({categories, items, categoryOptions = 
         <ChevronDown size={17}/>
       </summary>
       <div className="table-scroll"><table className="sales-report-table">
-        <thead><tr><th>Code</th><th>Item</th><th className="num">Bills</th><th className="num">Qty sold</th><th className="num">Gross</th><th className="num">Discount</th><th className="num">Net food sales</th></tr></thead>
+        <thead><tr><th>Code</th><th>Item</th><th className="num">Bills</th><th className="num">Qty sold</th><th className="num">Gross</th><th className="num">Discount</th><th className="num">Net food sales</th>{detailHref&&<th>Details</th>}</tr></thead>
         <tbody>{category.items.map(item => <tr key={JSON.stringify([item.id, item.name])}>
-          <td>{item.code || "—"}</td><td><strong>{item.name}</strong>{item.nameBn && <small className="item-note">{item.nameBn}</small>}</td>
+          <td>{item.code || "—"}</td><td>{detailHref?<ItemSalesLink href={detailHref(item,activeCategory)}><strong>{item.name}</strong></ItemSalesLink>:<strong>{item.name}</strong>}{item.nameBn && <small className="item-note">{item.nameBn}</small>}</td>
           <td className="num">{item.orders}</td><td className="num strong">{item.quantity}</td>
-          <td className="num">{taka(item.gross)}</td><td className="num">{taka(item.discount)}</td><td className="num strong">{taka(item.net)}</td>
+          <td className="num">{taka(item.gross)}</td><td className="num">{taka(item.discount)}</td><td className="num strong">{taka(item.net)}</td>{detailHref&&<td><ItemSalesLink className="sales-drilldown" label={'View item sales for '+item.name} href={detailHref(item,activeCategory)}>Details <ArrowUpRight size={14}/></ItemSalesLink></td>}
         </tr>)}</tbody>
-        <tfoot><tr><td colSpan={3}>Category total</td><td className="num">{category.quantity}</td><td className="num">{taka(category.gross)}</td><td className="num">{taka(category.discount)}</td><td className="num">{taka(category.net)}</td></tr></tfoot>
+        <tfoot><tr><td colSpan={3}>Category total</td><td className="num">{category.quantity}</td><td className="num">{taka(category.gross)}</td><td className="num">{taka(category.discount)}</td><td className="num">{taka(category.net)}</td>{detailHref&&<td/>}</tr></tfoot>
       </table></div>
     </details>)}
     {activeCategory && <p className="sales-report-note">Category selection filters this view. Report totals and exports include all categories in the selected period.</p>}
