@@ -1,6 +1,6 @@
 {
   "name": "alpine-local-server",
-  "version": "1.1.38",
+  "version": "1.1.39",
   "private": true,
   "description": "SQLite LAN server for the existing Alpine Counter, Waiter and Admin apps",
   "author": "Alpine Restaurant",
@@ -12,7 +12,8 @@
     "test:network": "node tests/network.cjs",
     "test:integration": "node tests/integration.cjs --manager",
     "test:sqlite": "node tests/sqlite.integration.cjs --manager",
-    "test:startup": "node --test tests/startup.test.cjs"
+    "test:startup": "node --test tests/startup.test.cjs tests/local-http-deadline.test.cjs tests/admin-boot-isolation.test.cjs",
+    "test:reconnect": "node tests/reconnect.cjs"
   },
   "build": {
     "appId": "com.alpine.simple.localserver",
